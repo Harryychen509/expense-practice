@@ -1,0 +1,35 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>我的记账器</title>
+</head>
+<body>
+  <h1>我的记账器</h1>
+
+  <label for="amount">金额</label>
+  <input id="amount" type="number" min="0.01" step="0.01">
+  <button id="add" type="button">添加支出</button>
+
+  <ul id="expenses"></ul>
+
+  <script>
+    const amountInput = document.querySelector("#amount");
+    const expenses = document.querySelector("#expenses");
+    let total = 0
+    document.querySelector("#add").addEventListener("click", () => {
+      const amount = amountInput.valueAsNumber;
+      if (!amountInput.checkValidity() || !Number.isFinite(amount)) return;
+
+      const item = document.createElement("li");
+      item.textContent = `${amount.toFixed(2)} 元`;
+      expenses.append(item);
+      total += amount;
+      document.querySelector("#total").textContent = `合计: ${total.toFixed(2)}元` ; 
+      amountInput.value = "";
+    });
+  </script>
+</body>
+</html>
+<p id="total">合计:0.00元</p>
