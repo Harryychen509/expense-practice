@@ -7,7 +7,7 @@
 </head>
 <body>
   <h1>我的记账器</h1>
-
+  <form id="expense-form" novalidate>
   <label for="amount">金额</label>
   <input id="amount" type="number" min="0.01" step="0.01">
   <label for="category">类别</label>
@@ -16,8 +16,9 @@
     <option value="交通">交通</option>
     <option value="购物">购物</option>
   </select>
-  <button id="add" type="button">添加支出</button>
+  <button id="add" type="submit">添加支出</button>
   <p id="amount-error" role="status"></p>
+  </form>
   <button id="undo" type="button">撤销上一笔</button>
   <label for="category-filter">筛选列表</label>
   <select id="category-filter">
@@ -81,7 +82,9 @@
       交通${transport.toFixed(2)}元·
       购物${shopping.toFixed(2)}元`;
       }
-      document.querySelector("#add").addEventListener("click", () => {
+      document.querySelector("#expense-form").addEventListener("submit", (event) =>
+      {
+        event.preventDefault();
     const amount = amountInput.valueAsNumber;
     const amountError = document.querySelector("#amount-error");
     if (amountInput.value ===""){amountError.textContent = "请输入金额。";
