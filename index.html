@@ -11,13 +11,20 @@
   <label for="amount">金额</label>
   <input id="amount" type="number" min="0.01" step="0.01">
   <button id="add" type="button">添加支出</button>
-
+  <button id="undo" type="button">撤销上一笔</button>
   <ul id="expenses"></ul>
+  <p id="total">合计:0.00元</p>
+<p id="count">共0笔支出</p>
 
   <script>
     const amountInput = document.querySelector("#amount");
     const expenses = document.querySelector("#expenses");
     let total = 0
+    const amounts = [];
+    function updateSummary(){
+      document.querySelector("#total").textContent = `合计 ${total.toFixed(2)}元`;
+      document.querySelector("#count").textContent = `共 ${amounts.length}笔支出`
+    }
     document.querySelector("#add").addEventListener("click", () => {
       const amount = amountInput.valueAsNumber;
       if (!amountInput.checkValidity() || !Number.isFinite(amount)) return;
@@ -25,11 +32,21 @@
       const item = document.createElement("li");
       item.textContent = `${amount.toFixed(2)} 元`;
       expenses.append(item);
+     amounts.push(amount);
       total += amount;
-      document.querySelector("#total").textContent = `合计: ${total.toFixed(2)}元` ; 
+      updateSummary(); 
       amountInput.value = "";
     });
+    document.querySelector("#undo").addEventListener("click", () => {
+  if (amounts.length === 0) return;
+
+  const lastAmount = amounts.pop();
+
+      total -= lastAmount;
+      expenses.lastElementChild.remove();
+      updateSummary();
+});
   </script>
 </body>
 </html>
-<p id="total">合计:0.00元</p>
+
