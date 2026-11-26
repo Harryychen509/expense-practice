@@ -21,15 +21,27 @@
   <ul id="expenses"></ul>
   <p id="total">合计:0.00元</p>
 <p id="count">共0笔支出</p>
-
+<p id="category-totals"></p>
+  
   <script>
     const amountInput = document.querySelector("#amount");
     const expenses = document.querySelector("#expenses");
     let total = 0
     const amounts = [];
+    function totalByCategory(category) {
+      let subtotal = 0;
+      for (const expense of amounts) {if(expense.category === category){subtotal += expense.amount;
+      }}return subtotal;
+    }
     function updateSummary(){
       document.querySelector("#total").textContent = `合计 ${total.toFixed(2)}元`;
       document.querySelector("#count").textContent = `共 ${amounts.length}笔支出`
+      const meals = totalByCategory("餐饮");
+      const transport = totalByCategory("交通");
+      const shopping = totalByCategory("购物");
+      document.querySelector("#category-totals").textContent = `餐饮 ${meals.toFixed(2)}元·
+      交通${transport.toFixed(2)}元·
+      购物${shopping.toFixed(2)}元`;
       }
       document.querySelector("#add").addEventListener("click", () => {
     const amount = amountInput.valueAsNumber;
@@ -54,6 +66,8 @@
       expenses.lastElementChild.remove();
       updateSummary();
       });
+
+      updateSummary();
   </script>
 </body>
 </html>
