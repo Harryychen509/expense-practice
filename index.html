@@ -39,6 +39,18 @@
       const item = document.createElement("li");
       item.dataset.category = expense.category;
       item.textContent = `${expense.category} · ${expense.amount.toFixed(2)} 元`;
+      const deleteButton = document.createElement("button");
+      deleteButton.ytpe = "button";
+      deleteButton.textContent = "删除";
+      deleteButton.addEventListener("click",() =>{
+        const index = amounts.indexOf(expense);
+        amounts.splice(index, 1);
+        total -= expense.amount;
+        item.remove();
+        updateSummary();
+        saveExpenses();
+      });
+      item.append("",deleteButton);
       expenses.append(item);
       applyCategoryFilter();
     }
