@@ -18,6 +18,13 @@
   </select>
   <button id="add" type="button">添加支出</button>
   <button id="undo" type="button">撤销上一笔</button>
+  <label for=""category-filter">筛选列表</label>
+  <select id="category-filter">
+    <option value="all">全部</option>
+    <option value="餐饮">餐饮</option>
+    <option value="交通">交通</option>
+    <option value="购物">购物</option>
+  </select>
   <ul id="expenses"></ul>
   <p id="total">合计:0.00元</p>
 <p id="count">共0笔支出</p>
@@ -30,8 +37,10 @@
     const amounts = [];
     function appendExpenseItem(expense) {
       const item = document.createElement("li");
+      item.dataset.category = expense.category;
       item.textContent = `${expense.category} · ${expense.amount.toFixed(2)} 元`;
       expenses.append(item);
+      applyCategoryFilter();
     }
     function saveExpenses(){
       localStorage.setItem("expense-practice",JSON.stringify(amounts));
@@ -40,6 +49,14 @@
       let subtotal = 0;
       for (const expense of amounts) {if(expense.category === category){subtotal += expense.amount;
       }}return subtotal;
+    }
+    function applyCategoryFilter(){
+      const selectedCategory = document.querySelector("#category-filter").value;
+      for (const item of expenses.children){
+        const shouldShow = selectedCategory === "all" ||
+        item.dataset.category === selectedCategory;
+        item.hidden = !shouldShow;
+      }
     }
     function updateSummary(){
       document.querySelector("#total").textContent = `合计 ${total.toFixed(2)}元`;
@@ -82,6 +99,8 @@
     }
   }
   updateSummary();
+  document.querySelector("#category-filter")
+  .addEventListener("change",applyCategoryFilter);
   </script>
 </body>
 </html>
