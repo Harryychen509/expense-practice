@@ -28,6 +28,14 @@
     const expenses = document.querySelector("#expenses");
     let total = 0
     const amounts = [];
+    function appendExpenseItem(expense) {
+      const item = document.createElement("li");
+      item.textContent = `${expense.category} · ${expense.amount.toFixed(2)} 元`;
+      expenses.append(item);
+    }
+    function saveExpenses(){
+      localStorage.setItem("expense-practice",JSON.stringify(amounts));
+    }
     function totalByCategory(category) {
       let subtotal = 0;
       for (const expense of amounts) {if(expense.category === category){subtotal += expense.amount;
@@ -50,12 +58,12 @@
     const category =
       document.querySelector("#category").value;
     const expense = {amount, category};
-    const item = document.createElement("li");
-      item.textContent = `${expense.category} ·${expense.amount.toFixed(2)}元`;
-      expenses.append(item);
+      appendExpenseItem(expense);
+    
       amounts.push(expense);
       total += amount;
       updateSummary(); 
+      saveExpenses();
       amountInput.value = "";
      });
      document.querySelector("#undo").addEventListener("click", () => {
@@ -65,9 +73,15 @@
      total -= lastExpense.amount;
       expenses.lastElementChild.remove();
       updateSummary();
+      saveExpenses();
       });
-
-      updateSummary();
+    const savedExpenses = localStorage.getItem("expense-practice");
+    if (savedExpenses !== null){for (const expense of JSON.parse(savedExpenses)){amounts.push(expense);
+      total += expense.amount;
+      appendExpenseItem(expense);
+    }
+  }
+  updateSummary();
   </script>
 </body>
 </html>
