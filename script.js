@@ -14,7 +14,7 @@ const amountInput = document.querySelector("#amount");
       deleteButton.addEventListener("click",() =>{
         const index = amounts.indexOf(expense);
         amounts.splice(index, 1);
-        total -= expense.amount;
+        if (expense.type !== "income") total -= expense.amount;
         item.remove();
         updateSummary();
         saveExpenses();
@@ -44,27 +44,49 @@ const amountInput = document.querySelector("#amount");
     item.hidden = !(matchesCategory && matchesMonth);
      }
     }
-     function updateMonthTotal() {
+    function updateMonthTotal() {
   const selectedMonth = document.querySelector("#month-filter").value;
   const monthTotal = document.querySelector("#month-total");
-
+  const monthCategoryTotals = document.querySelector("#month-category-totals");
   if (selectedMonth === "") {
-    monthTotal.textContent = "请选择月份查看月度支出。";
+    monthTotal.textContent = "请选择月份查看收支。";
+    monthCategoryTotals.textContent = "";
     return;
   }
 
-  let subtotal = 0;
-
+  let income = 0;
+  let spending = 0;
+  const totalsByCategory = {};
   for (const expense of amounts) {
     const expenseMonth = (expense.date || "").slice(0, 7);
+    if (expenseMonth !== selectedMonth) continue;
 
-    if (expenseMonth === selectedMonth) {
-      subtotal += expense.amount;
+    if (expense.type === "income") {
+      income += expense.amount;
+    } else {
+      spending += expense.amount;
+      const category = expense.category;
+   totalsByCategory[category] =
+    (totalsByCategory[category] ?? 0) + expense.amount;
     }
   }
 
-  monthTotal.textContent = `${selectedMonth} 支出：${subtotal.toFixed(2)} 元`;
+  const balance = income - spending;
+  monthTotal.textContent =
+    `${selectedMonth} · 收入 ${income.toFixed(2)} 元 · ` +
+    `支出 ${spending.toFixed(2)} 元 · 结余 ${balance.toFixed(2)} 元`;
+  const rankedCategories = Object.entries(totalsByCategory)
+  .sort((a, b) => b[1] - a[1]);
+
+if (rankedCategories.length === 0) {
+  monthCategoryTotals.textContent = "这个月还没有支出。";
+} else {
+  const labels = rankedCategories.map(
+    ([category, amount]) => `${category} ${amount.toFixed(2)} 元`
+  );
+  monthCategoryTotals.textContent = labels.join(" · ");
 }
+  }
     function updateSummary(){
       document.querySelector("#total").textContent = `合计 ${total.toFixed(2)}元`;
       document.querySelector("#count").textContent = `共 ${amounts.length}笔支出`
@@ -100,11 +122,17 @@ const amountInput = document.querySelector("#amount");
   return;
   }
 
-    const expense = { amount, category, date: dateInput.value };
-      appendExpenseItem(expense);
+    const type = document.querySelector("#entry-type").value;
+    const expense = {
+  amount,
+  category: type === "income" ? "收入" : category,
+  date: dateInput.value,
+  type,
+  };
+     appendExpenseItem(expense);
     
       amounts.push(expense);
-      total += amount;
+      if (expense.type !== "income") total += amount;
       updateSummary(); 
       saveExpenses();
       amountInput.value = "";
@@ -113,17 +141,19 @@ const amountInput = document.querySelector("#amount");
      if (amounts.length === 0) return;
 
     const lastExpense = amounts.pop();
-     total -= lastExpense.amount;
+     if (lastExpense.type !== "income") total -= lastExpense.amount;
       expenses.lastElementChild.remove();
       updateSummary();
       saveExpenses();
       });
     const savedExpenses = localStorage.getItem("expense-practice");
-    if (savedExpenses !== null){for (const expense of JSON.parse(savedExpenses)){amounts.push(expense);
-      total += expense.amount;
-      appendExpenseItem(expense);
-    }
+   if (savedExpenses !== null) {
+  for (const expense of JSON.parse(savedExpenses)) {
+    amounts.push(expense);
+    if (expense.type !== "income") total += expense.amount;
+    appendExpenseItem(expense);
   }
+}
   updateSummary();
   document.querySelector("#category-filter")
   .addEventListener("change",applyCategoryFilter);

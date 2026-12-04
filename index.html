@@ -13,6 +13,11 @@
   <input id="amount" type="number" min="0.01" step="0.01">
   <label for="expense-date">日期</label>
   <input id="expense-date" type="date">
+  <label for="entry-type">收支类型</label>
+<select id="entry-type">
+  <option value="expense">支出</option>
+  <option value="income">收入</option>
+</select>
   <label for="category">类别</label>
   <select id="category">
     <option value="餐饮">餐饮</option>
@@ -35,6 +40,7 @@
   <ul id="expenses"></ul>
   <p id="total">合计:0.00元</p>
   <p id="month-total"></p>
+  <p id="month-category-totals"></p>
   <p id="count">共0笔支出</p>
   <p id="category-totals"></p>
   
