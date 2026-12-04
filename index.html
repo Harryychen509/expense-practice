@@ -11,6 +11,8 @@
   <form id="expense-form" novalidate>
   <label for="amount">金额</label>
   <input id="amount" type="number" min="0.01" step="0.01">
+  <label for="expense-date">日期</label>
+  <input id="expense-date" type="date">
   <label for="category">类别</label>
   <select id="category">
     <option value="餐饮">餐饮</option>
@@ -21,6 +23,8 @@
   <p id="amount-error" role="status"></p>
   </form>
   <button id="undo" type="button">撤销上一笔</button>
+  <label for="month-filter">筛选月份</label>
+  <input id="month-filter" type="month">
   <label for="category-filter">筛选列表</label>
   <select id="category-filter">
     <option value="all">全部</option>
@@ -30,8 +34,9 @@
   </select>
   <ul id="expenses"></ul>
   <p id="total">合计:0.00元</p>
-<p id="count">共0笔支出</p>
-<p id="category-totals"></p>
+  <p id="month-total"></p>
+  <p id="count">共0笔支出</p>
+  <p id="category-totals"></p>
   
   <script src="script.js" defer></script>
 </body>
