@@ -4,21 +4,33 @@
 <head>
   <meta charset="utf-8">
   <title>我的记账器</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>我的记账器</h1>
-
+  <form id="expense-form" novalidate>
   <label for="amount">金额</label>
   <input id="amount" type="number" min="0.01" step="0.01">
+  <label for="expense-date">日期</label>
+  <input id="expense-date" type="date">
+  <label for="entry-type">收支类型</label>
+<select id="entry-type">
+  <option value="expense">支出</option>
+  <option value="income">收入</option>
+</select>
   <label for="category">类别</label>
   <select id="category">
     <option value="餐饮">餐饮</option>
     <option value="交通">交通</option>
     <option value="购物">购物</option>
   </select>
-  <button id="add" type="button">添加支出</button>
+  <button id="add" type="submit">添加支出</button>
+  <p id="amount-error" role="status"></p>
+  </form>
   <button id="undo" type="button">撤销上一笔</button>
-  <label for=""category-filter">筛选列表</label>
+  <label for="month-filter">筛选月份</label>
+  <input id="month-filter" type="month">
+  <label for="category-filter">筛选列表</label>
   <select id="category-filter">
     <option value="all">全部</option>
     <option value="餐饮">餐饮</option>
@@ -27,81 +39,12 @@
   </select>
   <ul id="expenses"></ul>
   <p id="total">合计:0.00元</p>
-<p id="count">共0笔支出</p>
-<p id="category-totals"></p>
+  <p id="month-total"></p>
+  <p id="month-category-totals"></p>
+  <p id="count">共0笔支出</p>
+  <p id="category-totals"></p>
   
-  <script>
-    const amountInput = document.querySelector("#amount");
-    const expenses = document.querySelector("#expenses");
-    let total = 0
-    const amounts = [];
-    function appendExpenseItem(expense) {
-      const item = document.createElement("li");
-      item.dataset.category = expense.category;
-      item.textContent = `${expense.category} · ${expense.amount.toFixed(2)} 元`;
-      expenses.append(item);
-      applyCategoryFilter();
-    }
-    function saveExpenses(){
-      localStorage.setItem("expense-practice",JSON.stringify(amounts));
-    }
-    function totalByCategory(category) {
-      let subtotal = 0;
-      for (const expense of amounts) {if(expense.category === category){subtotal += expense.amount;
-      }}return subtotal;
-    }
-    function applyCategoryFilter(){
-      const selectedCategory = document.querySelector("#category-filter").value;
-      for (const item of expenses.children){
-        const shouldShow = selectedCategory === "all" ||
-        item.dataset.category === selectedCategory;
-        item.hidden = !shouldShow;
-      }
-    }
-    function updateSummary(){
-      document.querySelector("#total").textContent = `合计 ${total.toFixed(2)}元`;
-      document.querySelector("#count").textContent = `共 ${amounts.length}笔支出`
-      const meals = totalByCategory("餐饮");
-      const transport = totalByCategory("交通");
-      const shopping = totalByCategory("购物");
-      document.querySelector("#category-totals").textContent = `餐饮 ${meals.toFixed(2)}元·
-      交通${transport.toFixed(2)}元·
-      购物${shopping.toFixed(2)}元`;
-      }
-      document.querySelector("#add").addEventListener("click", () => {
-    const amount = amountInput.valueAsNumber;
-      if (!amountInput.checkValidity() || !Number.isFinite(amount)) return;
-
-    const category =
-      document.querySelector("#category").value;
-    const expense = {amount, category};
-      appendExpenseItem(expense);
-    
-      amounts.push(expense);
-      total += amount;
-      updateSummary(); 
-      saveExpenses();
-      amountInput.value = "";
-     });
-     document.querySelector("#undo").addEventListener("click", () => {
-     if (amounts.length === 0) return;
-
-    const lastExpense = amounts.pop();
-     total -= lastExpense.amount;
-      expenses.lastElementChild.remove();
-      updateSummary();
-      saveExpenses();
-      });
-    const savedExpenses = localStorage.getItem("expense-practice");
-    if (savedExpenses !== null){for (const expense of JSON.parse(savedExpenses)){amounts.push(expense);
-      total += expense.amount;
-      appendExpenseItem(expense);
-    }
-  }
-  updateSummary();
-  document.querySelector("#category-filter")
-  .addEventListener("change",applyCategoryFilter);
-  </script>
+  <script src="script.js" defer></script>
 </body>
 </html>
 
